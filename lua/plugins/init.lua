@@ -62,13 +62,15 @@ require "lazy".setup {
 
     "williamboman/mason-lspconfig.nvim",
 
+    'skywind3000/asyncrun.vim',
+
     "nvim-lua/lsp-status.nvim",
 
     "luukvbaal/statuscol.nvim",
 
     "neovim/nvim-lspconfig",
 
-    { "barreiroleo/ltex-extra.nvim", event = "LspAttach", },
+    -- { "jhofscheier/ltex-utils.nvim", event = "LspAttach", },
 
     -- 'akinsho/toggleterm.nvim',
 

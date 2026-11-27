@@ -16,7 +16,7 @@ vim.api.nvim_create_user_command("InlayToggle", function()
     vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
 end, {})
 
-vim.api.nvim_create_autocmd({ "filetype", }, {
+vim.api.nvim_create_autocmd({ "FileType", }, {
     pattern = { "cpp", "python", "lua", "cmake", "tex", "typescript", "javascript", "typescriptreact", },
     callback = function(event)
         vim.g.cmp_disable_enable_toggle = true
@@ -32,14 +32,14 @@ vim.api.nvim_create_autocmd({ "filetype", }, {
     end,
 })
 
-vim.api.nvim_create_autocmd({ "filetype", }, {
+vim.api.nvim_create_autocmd({ "FileType", }, {
     pattern = { "cpp", "python", "lua", "typescript", "javascript", "typescriptreact", },
-    callback = function(args)
+    callback = function(_)
         vim.treesitter.start()
     end,
 })
 
-vim.api.nvim_create_autocmd({ "filetype", }, {
+vim.api.nvim_create_autocmd({ "FileType", }, {
     pattern = { "markdown", "cmake", },
     callback = function()
         vim.treesitter.stop()
@@ -76,14 +76,15 @@ vim.api.nvim_create_autocmd("QuitPre", {
 
 local my_augroup = vim.api.nvim_create_augroup("mygroup",
     { clear = true, })
-vim.api.nvim_create_autocmd("FileType", {
-    -- pattern = { "text", "tex", "markdown", "rst", }, -- disable spellchecking for these filetypes
-    pattern = { "text", "tex", "rst", }, -- disable spellchecking for these filetypes
-    -- command = "setlocal spell spelllang=en_us,de_de | set spellcapcheck= | syntax spell toplevel",
-    command =
-    "setlocal spell spelllang=en_us | set spellcapcheck= | syntax spell toplevel",
-    group = my_augroup,
-})
+
+-- vim.api.nvim_create_autocmd("FileType", {
+--     -- pattern = { "text", "tex", "markdown", "rst", }, -- disable spellchecking for these filetypes
+--     pattern = { "text", "tex", "rst", }, -- disable spellchecking for these filetypes
+--     -- command = "setlocal spell spelllang=en_us,de_de | set spellcapcheck= | syntax spell toplevel",
+--     command =
+--     "setlocal spell spelllang=en_us | set spellcapcheck= | syntax spell toplevel",
+--     group = my_augroup,
+-- })
 
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "rst", }, -- disable spellchecking for these filetypes
@@ -100,8 +101,21 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "qf", }, -- disable spellchecking for these filetypes
-    -- command = "setlocal spell spelllang=en_us,de_de | set spellcapcheck= | syntax spell toplevel",
-    command = "wincmd L",
+    callback = function(event)
+        vim.cmd "wincmd L"
+        vim.schedule(function()
+            if vim.api.nvim_buf_is_valid(event.buf) then
+                vim.bo[event.buf].modifiable = true
+                vim.bo[event.buf].bufhidden = "wipe"
+            end
+        end)
+        vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", }, {
+            buffer = event.buf,
+            callback = function()
+                vim.bo[event.buf].modified = false
+            end,
+        })
+    end,
     group = my_augroup,
 })
 
@@ -120,10 +134,10 @@ vim.api.nvim_create_autocmd("User", {
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
         local client = vim.lsp.get_client_by_id(ev.data.client_id)
-        local function buf_set_option(...)
-            vim.api.nvim_buf_set_option(ev.buf, ...)
+        if not client then
+            return
         end
-        buf_set_option("omnifunc", "v:lua.vim.lsp.omnifunc")
+        vim.bo[ev.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
         require "keymapping".lsp(client, ev.buf)
     end,
 })

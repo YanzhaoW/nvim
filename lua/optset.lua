@@ -27,7 +27,7 @@ vim.opt.spellfile = vim.fs.abspath "~/.config/nvim/spell/en.utf-8.add"
 vim.diagnostic.config {
     virtual_text = false,
     virtual_lines = false,
-    float = { show_header = true, source = 'always', border = 'rounded', focusable = true, },
+    float = { show_header = true, source = true, border = 'rounded', focusable = true, },
     signs = {
         text = {
             [vim.diagnostic.severity.ERROR] = " ",
@@ -50,6 +50,8 @@ vim.cmd "cnoreabbrev gdiff Gdiff"
 vim.cmd "cnoreabbrev <expr> w\\ (getcmdtype()==':' && getcmdline()==# 'w\\')? 'w': 'w\\'"
 
 vim.filetype.add { pattern = { [".*/.*%.sshconfig"] = "sshconfig", }, }
+
+---@diagnostic disable-next-line: duplicate-set-field
 vim.deprecate = function() end
 
 -- vim.opt.laststatus = 2

@@ -28,10 +28,10 @@ vim.keymap.set("n", "<C-j>", "<C-w>j", { noremap = true, silent = true, })
 vim.keymap.set("n", "<C-k>", "<C-w>k", { noremap = true, silent = true, })
 vim.keymap.set("n", "<C-Left>", "2<C-w>>", { noremap = true, silent = true, })
 vim.keymap.set("n", "<C-Right>", "2<C-w><", { noremap = true, silent = true, })
-vim.keymap.set("n", "<C-Up>", "<C-w>+", { noremap = true, silent = true, })
-vim.keymap.set("n", "<C-Down>", "<C-w>-", { noremap = true, silent = true, })
+-- vim.keymap.set("n", "<C-Up>", "<cmd>resize +2<CR>", { noremap = true, silent = true, })
+-- vim.keymap.set("n", "<C-Down>", "<cmd>resize -2<CR>", { noremap = true, silent = true, })
 vim.keymap.set("n", "<leader>*", ":noh<Enter>", { noremap = true, silent = true, })
-vim.keymap.set("n", "<leader>ll", "g_", { noremap = true, silent = true, })
+-- vim.keymap.set("n", "<leader>ll", "g_", { noremap = true, silent = true, })
 
 vim.keymap.set({ "n", "v", }, "j", [[v:count ? 'j' : 'gj']], { noremap = true, silent = true, expr = true, })
 vim.keymap.set({ "n", "v", }, "k", [[v:count ? 'k' : 'gk']], { noremap = true, silent = true, expr = true, })
@@ -57,6 +57,40 @@ end
 
 vim.keymap.set("n", "<leader>bb", "<C-^>",
     { noremap = true, silent = true, })
+
+
+M.run_command = function(path)
+    vim.ui.input({ prompt = path .. ": ", completion = "shellcmd", }, function(cmd)
+        if not cmd or cmd:match "^%s*$" then
+            return
+        end
+        vim.g.asyncrun_open = 8
+        vim.fn["asyncrun#run"]("",
+            {
+                mode = "quickfix",
+                open = 8,
+                cwd = path,
+                post = "call setloclist(0, getqflist()) | cclose | lopen",
+                errorformat = vim.bo.errorformat,
+            }, cmd)
+        -- Snacks.terminal.open({ vim.o.shell, "-c", cmd, }, { cwd = cwd, interactive = false, })
+    end)
+end
+
+vim.keymap.set("n", "<leader>rb", function()
+    local build_dir = vim.fn.getcwd() .. "/build"
+    M.run_command(build_dir)
+end, { desc = "Run shell command", })
+
+vim.keymap.set("n", "<leader>rr", function()
+    local root_dir = vim.fn.getcwd()
+    M.run_command(root_dir)
+end, { desc = "Run shell command", })
+
+vim.keymap.set("n", "<leader>rc", function()
+    local buf_dir = vim.fn.expand "%:p:h"
+    M.run_command(buf_dir)
+end, { desc = "Run shell command", })
 
 --keybindings for barbar:
 --jumping and reordering of buffers
@@ -99,7 +133,7 @@ function M.snacks()
         { "<leader>/",  function() Snacks.picker.grep { hidden = true, } end,                             desc = "Grep", },
         { "<leader>fe", function() Snacks.explorer() end,                                                 desc = "File Explorer", },
         -- find
-        { "<leader>fb", function() Snacks.picker.buffers() end,                                           desc = "Buffers", },
+        { "<leader>fb", function() Snacks.picker.buffers {} end,                                          desc = "Buffers", },
         { "<leader>ff", function() Snacks.picker.files() end,                                             desc = "Find Files", },
         { "<leader>fg", function() Snacks.picker.git_files() end,                                         desc = "Find Git Files", },
         { "<leader>fp", function() Snacks.picker.projects() end,                                          desc = "Projects", },
@@ -181,11 +215,11 @@ function M.todo()
         {
             "<leader>st",
             function()
-                Snacks.picker.todo_comments { dirs = { vim.api.nvim_buf_get_name(0), }, }
+                Snacks.picker.pick("todo_comments", { dirs = { vim.api.nvim_buf_get_name(0), }, })
             end,
             desc = "Todo in current folder",
         },
-        { "<leader>sT", function() Snacks.picker.todo_comments() end, desc = "Todo", },
+        { "<leader>sT", function() Snacks.picker.pick "todo_comments" end, desc = "Todo", },
     }
 end
 
@@ -201,7 +235,7 @@ local debugger_keys = {
         function() require "dap".set_breakpoint(vim.fn.input 'Breakpoint condition: ') end,
         desc = "Breakpoint Condition",
     },
-    { "<C-b>",      function() require "dap".toggle_breakpoint() end, desc = "Toggle Breakpoint", },
+    { "<leader>db", function() require "dap".toggle_breakpoint() end, desc = "Toggle Breakpoint", },
     { "<Down>",     function() require "dap".step_over() end,         desc = "Step Over", },
     { "<Right>",    function() require "dap".step_into() end,         desc = "Step Into", },
     { "<Left>",     function() require "dap".step_out() end,          desc = "Step Out", },
@@ -237,7 +271,7 @@ function M.snippet()
 end
 
 -- gitsigns:
-function M.gitsigns(bufnr)
+function M.gitsigns(_)
     local gs = require "gitsigns"
     -- local opts = { noremap = true, silent = true, buffer = bufnr, }
 
@@ -266,7 +300,7 @@ function M.gitsigns(bufnr)
         { "<leader>hr", gs.reset_hunk,                                 { desc = "reset hunk", }, },
         { "<leader>hp", gs.preview_hunk,                               { desc = "preview hunk", }, },
         { "<leader>hd", gs.diffthis,                                   { desc = "git diff this", }, },
-        { "<leader>td", gs.toggle_deleted,                             { desc = "toggle detected", }, },
+        { "<leader>hd", gs.preview_hunk_inline,                        { desc = "Preivew hunk inline", }, },
         { "<leader>ts", gs.toggle_signs,                               { desc = "toggle signs", }, },
         { "<leader>tb", gs.toggle_current_line_blame,                  { desc = "toggle current line blame", }, },
         { "<leader>hb", function() gs.blame_line { full = true, } end, { desc = "blame current line", }, },
@@ -312,8 +346,8 @@ function M.lsp(client, bufnr)
     end, opts)
     -- vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
     vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, opts)
-    vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
-    vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
+    vim.keymap.set("n", "[d", function() vim.diagnostic.jump { count = -vim.v.count1, } end, opts)
+    vim.keymap.set("n", "]d", function() vim.diagnostic.jump { count = vim.v.count1, } end, opts)
     vim.keymap.set("n", "<leader>l", vim.diagnostic.setloclist, opts)
     vim.keymap.set("n", "ti", ":InlayToggle<CR>", opts)
     if client.name == "clangd" then
@@ -354,7 +388,22 @@ function M.conform()
 end
 
 function M.oil()
-    return { { "-", "<CMD>Oil<CR>", desc = "Open parent directory", }, }
+    return {
+        { "-", "<CMD>Oil<CR>", desc = "Open parent directory", },
+        {
+            "_",
+            function()
+                local build = vim.fn.getcwd() .. "/build"
+
+                if vim.fn.isdirectory(build) == 0 then
+                    require "oil".open(vim.fn.getcwd())
+                else
+                    require "oil".open(build)
+                end
+            end,
+            desc = "Open the build directory if exists",
+        },
+    }
 end
 
 function M.trouble()

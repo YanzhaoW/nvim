@@ -13,6 +13,8 @@ return {
         local build_dir = vim.fn.getcwd() .. "/build"
         vim.g.vimtex_compiler_generic = { command = "cmake --build " .. build_dir, }
 
+        vim.b.vimtex_main = vim.fn.getcwd() .. "/main.tex"
+
         vim.env.VIMTEX_OUTPUT_DIRECTORY = build_dir
         vim.g.vimtex_compiler_latexmk = { out_dir = build_dir, }
 
