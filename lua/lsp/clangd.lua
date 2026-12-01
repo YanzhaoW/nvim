@@ -30,7 +30,7 @@ vim.lsp.config.clangd = {
     root_markers = { ".clangd", ".git", "conanfile.py", "CMakePresets.json", },
     single_file_support = true,
 }
--- vim.lsp.enable "clangd"
+vim.lsp.enable "clangd"
 
 _G.bufferCopy = function(bufnr)
     local util = require "lspconfig.util"

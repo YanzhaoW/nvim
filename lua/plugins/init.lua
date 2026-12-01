@@ -83,7 +83,7 @@ require "lazy".setup {
 
     -- misc
     { "akinsho/git-conflict.nvim", opts = {},                                                                                                          version = "*", },
-    { "ahmedkhalf/project.nvim",   opts = { detection_methods = { "pattern", "lsp", }, patterns = { "CMakePresets.json", "conanfile.py", ".git", }, }, name = "project_nvim", },
+    { "ahmedkhalf/project.nvim",   opts = { detection_methods = { "pattern", "lsp", }, patterns = { "CMakePresets.json", "build", "conanfile.py", ".git" }, }, name = "project_nvim", },
 
     -- { "lewis6991/hover.nvim",      keys = require "keymapping".hover, },
 

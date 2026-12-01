@@ -7,7 +7,7 @@ require "oil".setup {
         ["!"] = { function()
             local oil = package.loaded["oil"]
             local cwd = (oil and oil.get_current_dir())
-            require "keymapping".run_comamnd(cwd)
+            require "keymapping".run_command(cwd)
         end, desc = "Run shell commands", },
     },
     view_options = {

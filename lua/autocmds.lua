@@ -99,25 +99,25 @@ vim.api.nvim_create_autocmd("FileType", {
     group = my_augroup,
 })
 
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = { "qf", }, -- disable spellchecking for these filetypes
-    callback = function(event)
-        vim.cmd "wincmd L"
-        vim.schedule(function()
-            if vim.api.nvim_buf_is_valid(event.buf) then
-                vim.bo[event.buf].modifiable = true
-                vim.bo[event.buf].bufhidden = "wipe"
-            end
-        end)
-        vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", }, {
-            buffer = event.buf,
-            callback = function()
-                vim.bo[event.buf].modified = false
-            end,
-        })
-    end,
-    group = my_augroup,
-})
+-- vim.api.nvim_create_autocmd("FileType", {
+--     pattern = { "qf", }, -- disable spellchecking for these filetypes
+--     callback = function(event)
+--         vim.cmd "wincmd L"
+--         -- vim.schedule(function()
+--         --     if vim.api.nvim_buf_is_valid(event.buf) then
+--         --         vim.bo[event.buf].modifiable = true
+--         --         vim.bo[event.buf].bufhidden = "wipe"
+--         --     end
+--         -- end)
+--         -- vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", }, {
+--         --     buffer = event.buf,
+--         --     callback = function()
+--         --         vim.bo[event.buf].modified = false
+--         --     end,
+--         -- })
+--     end,
+--     group = my_augroup,
+-- })
 
 vim.api.nvim_create_autocmd("BufRead",
     { pattern = { "*.icc", "*.cppm", "*.inc", }, command = "setlocal filetype=cpp", })

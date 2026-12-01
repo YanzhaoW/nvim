@@ -9,4 +9,4 @@ vim.lsp.config("clice", {
     }, },
 })
 
-vim.lsp.enable "clice"
+-- vim.lsp.enable "clice"

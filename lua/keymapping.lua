@@ -60,20 +60,21 @@ vim.keymap.set("n", "<leader>bb", "<C-^>",
 
 
 M.run_command = function(path)
+    local previous_cwd = vim.fn.chdir(path)
     vim.ui.input({ prompt = path .. ": ", completion = "shellcmd", }, function(cmd)
+        vim.fn.chdir(previous_cwd)
         if not cmd or cmd:match "^%s*$" then
             return
         end
-        vim.g.asyncrun_open = 8
+        vim.g.asyncrun_open = 20
         vim.fn["asyncrun#run"]("",
             {
                 mode = "quickfix",
-                open = 8,
+                open = 20,
                 cwd = path,
-                post = "call setloclist(0, getqflist()) | cclose | lopen",
-                errorformat = vim.bo.errorformat,
+                -- post = "call setloclist(0, getqflist())  | copen",
+                -- errorformat = vim.bo.errorformat,
             }, cmd)
-        -- Snacks.terminal.open({ vim.o.shell, "-c", cmd, }, { cwd = cwd, interactive = false, })
     end)
 end
 
