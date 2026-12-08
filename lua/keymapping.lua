@@ -382,7 +382,7 @@ function M.conform()
     return {
         {
             "<leader>fm",
-            function() require "conform".format { lsp_format = "first", } end,
+            function() require "conform".format { lsp_format = "fallback", } end,
             desc = "Code formatting using conform",
         },
     }
