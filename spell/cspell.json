@@ -79,7 +79,8 @@
     "odrpack",
     "Wconversion",
     "moodycamel",
-    "submdspan"
+    "submdspan",
+    "elifdef"
   ],
   "words": [
     "ADDRE",

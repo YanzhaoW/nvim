@@ -36,6 +36,8 @@ Millepede-II
 MobaXTerm
 Multinomial
 Multivariable
+NOLINTBEGIN
+NOLINTEND
 NeoVim
 NeuLAND
 ODR
@@ -81,6 +83,7 @@ covariance
 ctest
 dataflow
 deconstructor
+derivs
 descirbed
 desconstrustor
 deserialization
@@ -93,6 +96,8 @@ distro
 distros
 doxygen
 eigen
+endif
+entrypoints
 etw
 executables
 filename
@@ -145,6 +150,7 @@ softwares
 srs-contorl
 struct
 structs
+tparam
 ucesb
 ultilize
 upexp
