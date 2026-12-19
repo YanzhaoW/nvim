@@ -39,6 +39,7 @@ vim.diagnostic.config {
 }
 vim.lsp.log.set_level "ERROR"
 
+vim.opt.foldenable = false
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 vim.g.lsp_format_modifications_silence = true
@@ -79,3 +80,4 @@ end
 -- require 'plugs.colorscheme'.SetSemHi()
 vim.cmd "colorscheme kanagawa-wave"
 -- vim.cmd "colorscheme gruvbox"
+vim.g.baleia = require "baleia".setup {}

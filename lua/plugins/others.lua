@@ -1,3 +1,4 @@
+local M = {}
 -- require "hover".setup {
 --     init = function()
 --         -- Require providers
@@ -16,22 +17,28 @@
 --     title = false,
 -- }
 
-require "gitsigns".setup { preview_config = { relative = "cursor", border = "rounded", }, }
+M.gitsigns = { preview_config = { relative = "cursor", border = "rounded", }, }
 
-local builtin = require "statuscol.builtin"
 
-require "statuscol".setup {
-    segments = {
-        { sign = { name = { "Dap.*", }, namespace = { "diagnostic", }, maxwidth = 1, auto = false, }, },
-        { sign = {
-            namespace = { "gitsigns", },
-            colwidth = 1,
-            auto = true,
-            wrap = true,
-        }, },
-        -- { sign = { name = { "Dap.*", }, maxwidth = 1, auto = true, }, },
-        { text = { builtin.lnumfunc, " ", },                                                          condition = { true, builtin.not_empty, }, sign = { maxwidth = 1, colwidth = 1, }, },
-    },
-}
+M.statuscol = function()
+    local builtin = require "statuscol.builtin"
+    return {
+        segments = {
+            { sign = { name = { "Dap.*", }, namespace = { "diagnostic", }, maxwidth = 1, auto = false, }, },
+            { sign = { namespace = { "gitsigns", }, colwidth = 1, auto = true, wrap = true, }, },
+            -- { sign = { name = { "Dap.*", }, maxwidth = 1, auto = true, }, },
+            {
+                text = { builtin.lnumfunc, " ", },
+                condition = { true, builtin.not_empty, },
+                sign = { maxwidth = 1, colwidth = 1, },
+            },
+        },
+    }
+end
+
+M.baleia = function()
+    vim.g.baleia = require "baleia".setup {}
+end
 
 -- require "toggleterm".setup { direction = "float", }
+return M

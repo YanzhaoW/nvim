@@ -67,6 +67,10 @@ M.run_command = function(path)
             return
         end
         vim.g.asyncrun_open = 20
+        vim.cmd "copen"
+        local bufnr = vim.fn.getqflist { qfbufnr = 0, }.qfbufnr
+        vim.g.baleia.automatically(bufnr)
+
         vim.fn["asyncrun#run"]("",
             {
                 mode = "quickfix",
@@ -75,6 +79,7 @@ M.run_command = function(path)
                 -- post = "call setloclist(0, getqflist())  | copen",
                 -- errorformat = vim.bo.errorformat,
             }, cmd)
+        vim.bo[bufnr].modified = false
     end)
 end
 
@@ -358,8 +363,10 @@ function M.lsp(client, bufnr)
         vim.keymap.set("n", "<leader>oo",
             ":LspClangdSwitchSourceHeader<CR>",
             { noremap = true, silent = true, })
-        -- vim.keymap.set("n", "<leader>oh", ":ClangdTypeHierarchy<CR>",
-        --     { noremap = true, silent = true, })
+    elseif client.name == "clice" then
+        vim.keymap.set("n", "<leader>oo",
+            ":LspCliceSwitchSourceHeader<CR>",
+            { noremap = true, silent = true, })
     end
     --     vim.keymap.set('n', '<space>fm', function() vim.lsp.buf.format({ async = true }) end, opts)
     -- end

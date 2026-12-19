@@ -78,7 +78,8 @@
     "linalg",
     "odrpack",
     "Wconversion",
-    "moodycamel"
+    "moodycamel",
+    "submdspan"
   ],
   "words": [
     "ADDRE",
@@ -96,4 +97,3 @@
     "floatmode"
   ]
 }
-

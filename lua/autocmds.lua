@@ -182,6 +182,7 @@ end
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "cpp", },
     callback = function()
+        vim.opt.foldenable = true
         vim.opt.foldmethod = "expr"
         vim.o.foldexpr = 'v:lua.fold_on_dox_comments()'
     end,
@@ -223,3 +224,13 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
 vim.api.nvim_create_user_command("LspLog", function()
     vim.cmd.tabnew(vim.lsp.log.get_filename())
 end, { desc = "Get Lsp log", })
+
+vim.api.nvim_create_autocmd("QuitPre", {
+    group = vim.api.nvim_create_augroup("QuickfixNoModified", { clear = true, }),
+    callback = function()
+        local buf = vim.fn.getqflist { qfbufnr = 0, }.qfbufnr
+        if buf > 0 and vim.api.nvim_buf_is_valid(buf) then
+            vim.bo[buf].modified = false
+        end
+    end,
+})

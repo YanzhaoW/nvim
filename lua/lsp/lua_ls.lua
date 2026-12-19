@@ -1,9 +1,9 @@
 vim.lsp.config.lua_ls = {
-    cmd = { "lua-language-server" },
-    filetypes = { "lua" },
+    cmd = { "lua-language-server", },
+    filetypes = { "lua", },
     settings = {
         Lua = {
-            diagnostics = { globals = { "vim", "tex", "token" }, },
+            diagnostics = { globals = { "vim", "tex", "token", }, disable = { "param-type-mismatch", }, },
             format = {
                 enable = true,
                 defaultConfig = {
@@ -15,8 +15,8 @@ vim.lsp.config.lua_ls = {
                     space_around_table_field_list = "true",
                     trailing_table_separator = "always",
                 },
-            }
+            },
         },
     },
 }
-vim.lsp.enable("lua_ls")
+vim.lsp.enable "lua_ls"
